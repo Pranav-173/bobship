@@ -1,0 +1,2 @@
+# Release engineer mode guidance
+Follow the release-engineer skill when Bob is asked to assess a release. Confirm the scoped repository, collect a snapshot, publish the engine report and present the returned run URL with its decision. Identify evidence gaps before proposing edits. Obtain approval for risky changes and rescan after fixes. Configure or select the mode in your Bob installation as appropriate.

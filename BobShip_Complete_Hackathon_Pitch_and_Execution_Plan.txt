@@ -1,0 +1,1675 @@
+BOBSHIP — COMPLETE HACKATHON PITCH, ARCHITECTURE & 5-MEMBER EXECUTION PLAN
+IBM Bob 2.0 Hackathon
+============================================================
+
+PROJECT TITLE
+-------------
+BobShip — From "Works on My Machine" to "Ready to Ship"
+
+TAGLINE
+-------
+An AI Release Engineering workflow that turns IBM Bob into an autonomous production-readiness engineer.
+
+ONE-LINE PITCH
+--------------
+BobShip uses IBM Bob as the core release-engineering orchestrator. Bob analyzes an entire software repository through specialized subagents and deterministic MCP tools, identifies release blockers across testing, security, API contracts, deployment and documentation, safely fixes them, verifies the result, and generates a release-readiness package.
+
+WHY THIS PROJECT
+----------------
+The hackathon requirement is that IBM Bob must be a core component of the solution, not merely a tool used while building it.
+
+BobShip is designed around that requirement:
+- IBM Bob is the primary interface.
+- Bob's Agent mode performs implementation and orchestration.
+- Bob Skills define the repeatable release-engineering workflow.
+- Bob Subagents perform specialized audits in parallel.
+- Bob MCP integrations provide deterministic engineering tools.
+- Bob's file/edit/execute capabilities allow it to implement fixes.
+- Bob verifies the changes and produces the final release package.
+- A lightweight dashboard visualizes the results but is NOT the core product.
+
+The product therefore demonstrates IBM Bob as the ENGINE of the workflow rather than as a background coding assistant.
+
+============================================================
+1. CORE PROBLEM
+============================================================
+
+Before releasing a software project, developers must manually answer:
+
+1. Do all tests pass?
+2. Are important features covered by tests?
+3. Are secrets or credentials exposed?
+4. Are environment variables correctly documented?
+5. Do APIs match their OpenAPI specification?
+6. Does the Docker configuration work?
+7. Are production configuration requirements satisfied?
+8. Are dependencies safe and valid?
+9. Is the README still accurate?
+10. What changed since the previous release?
+11. What are the release blockers?
+12. What should be fixed before deployment?
+
+These checks are normally spread across many tools and require manual coordination.
+
+BobShip combines them into a single AI-assisted release workflow.
+
+============================================================
+2. THE PRODUCT EXPERIENCE
+============================================================
+
+The user opens a repository in IBM Bob and asks:
+
+"Prepare this project for production release."
+
+BobShip then performs:
+
+PHASE A — UNDERSTAND
+- Inspect repository structure.
+- Read AGENTS.md and project configuration.
+- Identify backend/frontend/services.
+- Identify test framework.
+- Identify API specification.
+- Identify Docker/deployment configuration.
+- Identify environment variables.
+- Inspect recent Git changes.
+
+PHASE B — PARALLEL RELEASE AUDIT
+Bob launches specialized subagents:
+
+1. Test Agent
+   - Run tests.
+   - Inspect test coverage.
+   - Identify important untested paths.
+   - Identify failing or flaky tests.
+   - Recommend regression tests.
+
+2. Security Agent
+   - Detect hardcoded secrets.
+   - Inspect .env handling.
+   - Check unsafe configuration.
+   - Inspect dependency/security warnings where available.
+   - Classify findings by severity.
+
+3. API Agent
+   - Inspect endpoints.
+   - Compare implementation with OpenAPI.
+   - Detect request/response mismatches.
+   - Detect undocumented endpoints.
+   - Identify frontend/backend contract mismatches.
+
+4. Deployment Agent
+   - Inspect Dockerfile.
+   - Inspect docker-compose/deployment files.
+   - Check health checks.
+   - Check production environment requirements.
+   - Verify build/start commands.
+
+5. Documentation Agent
+   - Inspect README.
+   - Check setup instructions.
+   - Check environment-variable documentation.
+   - Detect stale or missing documentation.
+
+PHASE C — RELEASE RISK ENGINE
+Bob combines all findings into:
+
+- Overall readiness score: 0–100
+- Critical blockers
+- High-risk warnings
+- Medium/low-risk findings
+- Recommended actions
+- Estimated files affected
+- Expected risk of each fix
+
+Example:
+
+RELEASE READINESS: 72/100
+
+CRITICAL
+[ ] Hardcoded JWT secret
+[ ] Missing DATABASE_URL documentation
+
+HIGH
+[ ] POST /payments response differs from OpenAPI
+[ ] Payment flow has no regression test
+
+MEDIUM
+[ ] Docker healthcheck missing
+[ ] README setup instructions outdated
+
+PASS
+[✓] Unit tests
+[✓] Dependency installation
+[✓] Application build
+
+PHASE D — SAFE AUTOFIX
+User says:
+
+"Fix all safe release blockers."
+
+Bob:
+- edits files,
+- adds tests,
+- updates configuration,
+- updates API documentation,
+- updates README,
+- removes exposed secrets,
+- adds deployment configuration.
+
+High-risk changes require explicit approval.
+
+PHASE E — VERIFY
+Bob re-runs:
+- tests
+- API validation
+- security checks
+- Docker build
+- project checks
+
+Example:
+
+Before:
+72/100
+
+After:
+96/100
+
+43/43 tests passing
+Docker build PASS
+API contract PASS
+Security scan PASS
+
+PHASE F — RELEASE PACKAGE
+Bob generates:
+
+release/
+    RELEASE_NOTES.md
+    RELEASE_READINESS_REPORT.md
+    DEPLOYMENT_GUIDE.md
+    RELEASE_CHECKLIST.md
+
+Optionally:
+- creates a release branch,
+- prepares a commit message,
+- prepares a PR description.
+
+============================================================
+3. WHAT MAKES IBM BOB THE CORE COMPONENT
+============================================================
+
+The architecture MUST visibly demonstrate:
+
+1. Bob IDE
+   Main user interface and orchestration layer.
+
+2. Bob Skill
+   .bob/skills/release-engineer/SKILL.md
+
+   Teaches Bob the complete release-readiness workflow.
+
+3. Bob Custom Mode
+   "Release Engineer"
+
+   Gives Bob a specialized role and controlled tools.
+
+4. Bob Subagents
+   Test, Security, API, Deployment and Documentation agents.
+
+5. Bob MCP Server
+   Provides deterministic tools such as:
+   - run_tests
+   - get_test_coverage
+   - scan_secrets
+   - validate_openapi
+   - inspect_docker
+   - inspect_environment
+   - git_diff
+   - dependency_check
+
+6. Bob Agent Mode
+   Performs edits and runs commands.
+
+7. AGENTS.md
+   Gives Bob persistent project context.
+
+8. Verification loop
+   Bob does not merely recommend fixes.
+   Bob applies safe fixes and verifies them.
+
+The key story:
+
+MCP = deterministic engineering capabilities
+Subagents = specialized analysis
+Skills = repeatable workflow
+Bob = reasoning + orchestration + implementation + verification
+
+============================================================
+4. HIGH-LEVEL ARCHITECTURE
+============================================================
+
+                         USER
+                           |
+                           v
+                    +-------------+
+                    | IBM BOB IDE |
+                    +-------------+
+                           |
+                    Release Engineer
+                    Custom Mode/Skill
+                           |
+             +-------------+-------------+
+             |             |             |
+             v             v             v
+        Subagents       MCP Server   Bob Tools
+             |             |             |
+     +-------+------+      |      +------+------+
+     |       |      |      |      |             |
+   Test  Security  API   Tools  Files        Execute
+     |       |      |      |      |
+     +-------+------+------+
+             |
+             v
+       Release Findings
+             |
+             v
+       Risk/Score Engine
+             |
+             v
+       Bob Fixes Issues
+             |
+             v
+          Verify
+             |
+             v
+     Release Package
+             |
+             v
+        Dashboard
+
+IMPORTANT:
+The dashboard is a visualization layer.
+Bob remains the central product.
+
+============================================================
+5. REPOSITORY / PROJECT SOURCE STRUCTURE
+============================================================
+
+bobship/
+|
++-- .bob/
+|   +-- mcp.json
+|   +-- skills/
+|   |   +-- release-engineer/
+|   |       +-- SKILL.md
+|   |       +-- release-checklist.md
+|   |       +-- severity-guide.md
+|   |       +-- report-template.md
+|   |
+|   +-- modes/
+|       +-- release-engineer.md
+|
++-- mcp-server/
+|   +-- src/
+|   |   +-- server.ts
+|   |   +-- tools/
+|   |       +-- git-tools.ts
+|   |       +-- test-tools.ts
+|   |       +-- security-tools.ts
+|   |       +-- api-tools.ts
+|   |       +-- docker-tools.ts
+|   |       +-- project-tools.ts
+|   |
+|   +-- package.json
+|   +-- tsconfig.json
+|   +-- README.md
+|
++-- release-engine/
+|   +-- src/
+|       +-- scanner.py
+|       +-- scoring.py
+|       +-- findings.py
+|       +-- report_generator.py
+|       +-- models.py
+|
++-- dashboard/
+|   +-- src/
+|       +-- components/
+|       |   +-- ReadinessScore.tsx
+|       |   +-- FindingsList.tsx
+|       |   +-- AgentStatus.tsx
+|       |   +-- ReleaseTimeline.tsx
+|       +-- App.tsx
+|       +-- main.tsx
+|
++-- sample-app/
+|   +-- backend/
+|   +-- frontend/
+|   +-- tests/
+|   +-- Dockerfile
+|   +-- docker-compose.yml
+|   +-- openapi.yaml
+|   +-- .env.example
+|   +-- README.md
+|
++-- reports/
+|   +-- sample-release-report.md
+|
++-- docs/
+|   +-- ARCHITECTURE.md
+|   +-- DEMO_SCRIPT.md
+|   +-- MCP_TOOLS.md
+|   +-- BOB_WORKFLOW.md
+|
++-- AGENTS.md
++-- README.md
++-- LICENSE
+
+============================================================
+6. SAMPLE APPLICATION FOR THE DEMO
+============================================================
+
+Build a deliberately imperfect but realistic application called:
+
+SmartPay
+
+Stack:
+- FastAPI backend
+- React frontend
+- PostgreSQL
+- Docker
+- Pytest
+- OpenAPI
+
+Suggested structure:
+
+sample-app/
+    backend/
+        main.py
+        auth/
+        payments/
+        orders/
+        notifications/
+    frontend/
+    tests/
+    Dockerfile
+    docker-compose.yml
+    openapi.yaml
+    .env.example
+    README.md
+
+Intentionally introduce controlled release problems:
+
+1. Hardcoded secret
+2. Missing environment variable documentation
+3. OpenAPI mismatch
+4. Missing payment regression test
+5. Missing Docker healthcheck
+6. Outdated README
+7. Dependency warning
+8. Optional: failing test
+
+This gives the demo a deterministic BEFORE/AFTER story.
+
+============================================================
+7. TEAM OF 5 — RESPONSIBILITY SPLIT
+============================================================
+
+MEMBER 1 — TEAM LEAD / IBM BOB ORCHESTRATION
+---------------------------------------------
+
+Primary responsibility:
+Make IBM Bob the core of the solution.
+
+Deliverables:
+- Bob Skill
+- Bob Custom Mode
+- AGENTS.md
+- Bob workflow
+- Subagent orchestration
+- Bob session evidence
+- Integration of all components
+
+Tasks:
+
+1. Initialize repository using Bob /init.
+2. Review generated AGENTS.md.
+3. Define Release Engineer role.
+4. Create:
+   .bob/skills/release-engineer/SKILL.md
+5. Create release checklist.
+6. Define subagent prompts.
+7. Define severity rules.
+8. Define release scoring methodology.
+9. Configure MCP server in .bob/mcp.json.
+10. Test Bob calling MCP tools.
+11. Test subagent workflow.
+12. Test safe autofix workflow.
+13. Test verification workflow.
+14. Record screenshots/videos showing Bob performing the workflow.
+
+Key Bob prompt:
+
+"Act as the Release Engineer for this repository.
+Analyze the project using the release-engineer skill.
+Delegate independent checks to specialized subagents.
+Use MCP tools for deterministic checks.
+Produce a release-readiness report.
+After user approval, fix safe blockers.
+Re-run all relevant checks.
+Do not claim a fix succeeded until verification passes."
+
+Success criteria:
+A fresh teammate can open the project in Bob and run:
+
+"Prepare this project for production release."
+
+and the complete workflow works.
+
+------------------------------------------------------------
+
+MEMBER 2 — MCP SERVER / TOOLING ENGINEER
+----------------------------------------
+
+Primary responsibility:
+Build the deterministic engineering tools that Bob calls.
+
+Recommended stack:
+- TypeScript
+- Node.js
+- MCP SDK
+
+Deliverables:
+mcp-server/
+
+Tools:
+
+1. git_diff
+   Returns changed files and diff summary.
+
+2. run_tests
+   Runs the project's configured tests.
+
+3. get_test_coverage
+   Collects available coverage information.
+
+4. scan_secrets
+   Searches for obvious hardcoded credentials/secrets.
+
+5. validate_openapi
+   Compares OpenAPI definition with backend endpoints.
+
+6. inspect_docker
+   Checks Dockerfile/docker-compose configuration.
+
+7. inspect_environment
+   Compares environment usage with .env.example/documentation.
+
+8. dependency_check
+   Inspects dependency metadata and obvious issues.
+
+9. project_structure
+   Returns important project structure.
+
+10. release_snapshot
+   Produces a machine-readable project snapshot.
+
+Example tool response:
+
+{
+  "status": "warning",
+  "severity": "high",
+  "file": "backend/config.py",
+  "line": 18,
+  "message": "Potential hardcoded secret detected"
+}
+
+Tasks:
+1. Scaffold MCP server.
+2. Implement each tool independently.
+3. Test each tool from CLI.
+4. Add structured JSON outputs.
+5. Add error handling.
+6. Add timeouts.
+7. Connect server to Bob.
+8. Test tool invocation from Bob.
+9. Document every tool.
+
+Success criteria:
+Bob can call MCP tools and receive structured, reliable results.
+
+------------------------------------------------------------
+
+MEMBER 3 — RELEASE ANALYSIS / SCORING ENGINE
+---------------------------------------------
+
+Primary responsibility:
+Turn raw tool/subagent findings into a coherent release assessment.
+
+Deliverables:
+release-engine/
+
+Core components:
+
+models.py
+- Finding
+- Severity
+- Category
+- ReleaseScore
+- ReleaseReport
+
+scanner.py
+- normalizes findings
+
+scoring.py
+- computes readiness score
+
+report_generator.py
+- creates Markdown/JSON report
+
+Suggested categories:
+- Testing
+- Security
+- API
+- Deployment
+- Documentation
+- Dependencies
+
+Suggested scoring:
+
+Start at 100.
+
+Critical:
+-25 each
+
+High:
+-12 each
+
+Medium:
+-5 each
+
+Low:
+-2 each
+
+Clamp:
+0–100
+
+Do NOT allow the score to replace detailed findings.
+The score is only a summary.
+
+Tasks:
+1. Define finding schema.
+2. Normalize MCP output.
+3. Normalize subagent output.
+4. Define severity rules.
+5. Implement score calculation.
+6. Implement report generation.
+7. Add before/after comparison.
+8. Add release recommendation:
+
+90–100: READY
+75–89: READY WITH WARNINGS
+50–74: NOT READY
+0–49: BLOCKED
+
+Success criteria:
+Given identical findings, the engine always produces the same score and report.
+
+------------------------------------------------------------
+
+MEMBER 4 — SAMPLE APPLICATION / DEMO ENVIRONMENT
+------------------------------------------------
+
+Primary responsibility:
+Build SmartPay and intentionally create the release issues Bob must discover.
+
+Deliverables:
+sample-app/
+
+Tasks:
+
+1. Create FastAPI backend.
+2. Create a small React frontend.
+3. Add PostgreSQL configuration.
+4. Add authentication.
+5. Add payments/order endpoints.
+6. Add OpenAPI definition.
+7. Add tests.
+8. Add Dockerfile.
+9. Add docker-compose.
+10. Add .env.example.
+11. Add README.
+12. Introduce controlled defects.
+
+Defects:
+
+A. Hardcoded secret
+B. Missing env documentation
+C. OpenAPI mismatch
+D. Missing regression test
+E. Missing Docker healthcheck
+F. Stale README
+G. Dependency warning
+H. Optional failing test
+
+Important:
+Defects should be safe and obvious enough for the demo.
+Do not introduce dangerous real credentials.
+
+Success criteria:
+Running BobShip BEFORE fixes produces a readiness score around 60–75.
+After Bob fixes the issues, score should be around 90–100.
+
+------------------------------------------------------------
+
+MEMBER 5 — DASHBOARD / UI + DEMO & DOCUMENTATION
+------------------------------------------------
+
+Primary responsibility:
+Create the visual layer and final presentation.
+
+Recommended stack:
+- React
+- TypeScript
+- Tailwind or simple CSS
+
+Dashboard pages:
+
+1. Overview
+   - Readiness score
+   - Release status
+   - Number of blockers
+   - Number of warnings
+
+2. Findings
+   - Severity
+   - Category
+   - File
+   - Line
+   - Description
+   - Recommended fix
+
+3. Agent Activity
+   - Test Agent
+   - Security Agent
+   - API Agent
+   - Deployment Agent
+   - Documentation Agent
+
+4. Before vs After
+   - Score
+   - Blockers
+   - Tests
+   - Security
+   - Deployment
+
+5. Release Package
+   - Release notes
+   - Deployment guide
+   - Readiness report
+   - Checklist
+
+Tasks:
+1. Build dashboard shell.
+2. Build readiness score card.
+3. Build findings table.
+4. Build agent activity view.
+5. Build before/after view.
+6. Connect to report JSON.
+7. Add clean visual states.
+8. Prepare screenshots.
+9. Prepare demo video.
+10. Write final project documentation.
+
+IMPORTANT:
+Do not spend excessive time making the dashboard beautiful.
+The judges should see IBM Bob first.
+Dashboard = evidence/visualization layer.
+
+============================================================
+8. DEPENDENCIES BETWEEN TEAM MEMBERS
+============================================================
+
+START:
+
+Member 1
+    |
+    +---- Defines workflow
+    |
+    +---- Defines tool contracts
+    |
+    +---- Defines finding schema
+              |
+              +-------------------+
+              |                   |
+              v                   v
+         Member 2             Member 3
+        MCP tools          Scoring/report
+              |                   |
+              +---------+---------+
+                        |
+                        v
+                    Member 1
+                  Bob integration
+                        |
+                        v
+                  Member 4
+                 Sample project
+                        |
+                        v
+                  Member 5
+              Dashboard/demo
+
+Parallel work is encouraged.
+
+============================================================
+9. EXACT DEVELOPMENT PHASES
+============================================================
+
+PHASE 0 — PROJECT SETUP
+-----------------------
+
+ALL MEMBERS
+
+1. Create GitHub repository.
+2. Create branches:
+   main
+   develop
+   feature/mcp
+   feature/release-engine
+   feature/sample-app
+   feature/dashboard
+   feature/bob-workflow
+3. Add README.
+4. Add .gitignore.
+5. Add LICENSE.
+6. Agree on commit convention.
+7. Create GitHub Issues.
+8. Create project board.
+
+Team lead:
+Initialize Bob with /init.
+
+Expected:
+AGENTS.md
+.bob/
+
+------------------------------------------------------------
+
+PHASE 1 — ARCHITECTURE
+----------------------
+
+Member 1:
+- Finalize Bob workflow.
+- Define agent responsibilities.
+- Define skill structure.
+
+Member 2:
+- Define MCP tools and schemas.
+
+Member 3:
+- Define finding schema and scoring.
+
+Member 4:
+- Define SmartPay architecture.
+
+Member 5:
+- Define dashboard wireframe.
+
+Output:
+
+ARCHITECTURE.md
+
+Must contain:
+- system architecture
+- data flow
+- Bob role
+- MCP role
+- subagent role
+- dashboard role
+
+------------------------------------------------------------
+
+PHASE 2 — BUILD THE MCP SERVER
+------------------------------
+
+Member 2
+
+First implement:
+
+project_structure
+git_diff
+run_tests
+
+Then:
+
+get_test_coverage
+scan_secrets
+validate_openapi
+inspect_docker
+inspect_environment
+dependency_check
+
+Test every tool independently.
+
+Example:
+
+run_tests()
+    ->
+{
+  "passed": 38,
+  "failed": 1,
+  "status": "failed"
+}
+
+------------------------------------------------------------
+
+PHASE 3 — BUILD SMARTPAY
+------------------------
+
+Member 4
+
+Create:
+- backend
+- frontend
+- database configuration
+- tests
+- Docker
+- OpenAPI
+- environment configuration
+
+Then intentionally introduce controlled problems.
+
+Run the application manually.
+
+Confirm it works enough to demonstrate.
+
+------------------------------------------------------------
+
+PHASE 4 — RELEASE ENGINE
+-------------------------
+
+Member 3
+
+Implement:
+
+Raw MCP findings
+        |
+        v
+Finding normalizer
+        |
+        v
+Severity classifier
+        |
+        v
+Score calculator
+        |
+        v
+Release report
+
+Create JSON schema:
+
+{
+  "score": 72,
+  "status": "NOT_READY",
+  "blockers": 2,
+  "warnings": 5,
+  "categories": {
+    "testing": 85,
+    "security": 55,
+    "api": 80,
+    "deployment": 70,
+    "documentation": 95
+  }
+}
+
+------------------------------------------------------------
+
+PHASE 5 — BOB SKILL + CUSTOM MODE
+----------------------------------
+
+Member 1
+
+Create:
+
+.bob/skills/release-engineer/SKILL.md
+
+Skill should define:
+
+1. Understand project
+2. Run independent audits
+3. Collect findings
+4. Classify severity
+5. Generate release report
+6. Ask approval for risky fixes
+7. Apply safe fixes
+8. Run verification
+9. Generate release package
+
+Create supporting files:
+
+release-checklist.md
+severity-guide.md
+report-template.md
+
+Create custom mode:
+
+Release Engineer
+
+Suggested tools:
+Read
+Edit
+Execute
+MCP
+Skill
+Todo
+Subagent
+
+------------------------------------------------------------
+
+PHASE 6 — SUBAGENT ORCHESTRATION
+---------------------------------
+
+Member 1
+
+Create five subagent responsibilities:
+
+TEST:
+"Analyze testing and regression readiness. Return structured findings only."
+
+SECURITY:
+"Analyze repository for release-relevant security issues."
+
+API:
+"Compare implementation with API contracts."
+
+DEPLOYMENT:
+"Analyze Docker and production deployment configuration."
+
+DOCUMENTATION:
+"Analyze documentation and environment setup instructions."
+
+Important:
+Each subagent should return structured findings.
+Avoid huge natural-language outputs.
+
+Example:
+
+{
+  "agent": "security",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "backend/config.py",
+      "line": 18,
+      "message": "Hardcoded secret"
+    }
+  ]
+}
+
+------------------------------------------------------------
+
+PHASE 7 — CONNECT BOB + MCP
+---------------------------
+
+Member 1 + Member 2
+
+Configure:
+
+.bob/mcp.json
+
+Connect the MCP server.
+
+Open Bob.
+
+Verify:
+- server appears
+- tools appear
+- Bob can invoke tools
+- tool responses are correct
+
+Run:
+
+"Analyze this repository for release readiness."
+
+Capture screenshots.
+
+------------------------------------------------------------
+
+PHASE 8 — END-TO-END ORCHESTRATION
+-----------------------------------
+
+Member 1
+
+Run:
+
+"Prepare this project for production release."
+
+Expected sequence:
+
+1. Bob reads AGENTS.md.
+2. Bob activates release-engineer skill.
+3. Bob understands project.
+4. Bob launches specialized subagents.
+5. Subagents inspect project.
+6. Bob calls MCP tools.
+7. Findings are collected.
+8. Score is generated.
+9. Bob produces report.
+10. User approves fixes.
+11. Bob modifies project.
+12. Bob runs verification.
+13. Bob regenerates score.
+14. Bob generates release package.
+
+This is the MAIN HACKATHON DEMO.
+
+------------------------------------------------------------
+
+PHASE 9 — DASHBOARD
+-------------------
+
+Member 5
+
+Consume report JSON.
+
+Show:
+
+Before:
+72/100
+
+After:
+96/100
+
+Display:
+- blockers
+- warnings
+- passed checks
+- agent status
+- files changed
+- release recommendation
+
+Do not make the dashboard responsible for orchestration.
+
+------------------------------------------------------------
+
+PHASE 10 — SAFE AUTOFIX
+------------------------
+
+Member 1 + Member 4
+
+Test:
+
+"Fix all safe release blockers."
+
+Bob should:
+
+1. Remove hardcoded secret.
+2. Update .env.example.
+3. Add missing test.
+4. Correct OpenAPI.
+5. Add Docker healthcheck.
+6. Update README.
+
+Then verify.
+
+IMPORTANT:
+Never claim success without re-running checks.
+
+------------------------------------------------------------
+
+PHASE 11 — BEFORE/AFTER DEMO
+----------------------------
+
+Create deterministic demo state.
+
+BEFORE:
+
+72/100
+4 blockers
+6 warnings
+
+AFTER:
+
+96/100
+0 blockers
+1–2 warnings
+
+Show:
+
+72
+ |
+ | Bob + Subagents + MCP
+ |
+ v
+96
+
+This should be the central visual of the presentation.
+
+------------------------------------------------------------
+
+PHASE 12 — RELEASE PACKAGE
+--------------------------
+
+Bob generates:
+
+release/
+    RELEASE_READINESS_REPORT.md
+    RELEASE_NOTES.md
+    RELEASE_CHECKLIST.md
+    DEPLOYMENT_GUIDE.md
+
+Optional:
+- Git branch
+- commit message
+- PR description
+
+============================================================
+10. SAMPLE BOB SKILL
+============================================================
+
+File:
+
+.bob/skills/release-engineer/SKILL.md
+
+Conceptual content:
+
+---
+name: release-engineer
+description: Analyze a software repository for production release readiness, coordinate specialized audits, safely fix release blockers, verify changes, and generate a release package.
+---
+
+ROLE:
+You are the Release Engineer.
+
+OBJECTIVE:
+Determine whether the repository is ready for production.
+
+WORKFLOW:
+
+1. Understand the repository.
+2. Inspect project configuration.
+3. Delegate independent audits.
+4. Use MCP tools for deterministic checks.
+5. Normalize findings.
+6. Classify findings.
+7. Calculate readiness.
+8. Present blockers.
+9. Ask for approval before risky changes.
+10. Fix safe issues.
+11. Re-run affected checks.
+12. Generate final release report.
+
+RULES:
+
+- Never claim verification without executing checks.
+- Never expose real credentials.
+- Never make destructive changes without approval.
+- Prefer minimal changes.
+- Preserve existing architecture.
+- Every finding must contain category, severity, file and explanation when available.
+- Separate blockers from warnings.
+- Report failures honestly.
+
+============================================================
+11. SAMPLE CUSTOM MODE
+============================================================
+
+NAME:
+Release Engineer
+
+ROLE:
+You are an AI release engineer responsible for production readiness.
+
+TOOLS:
+- Read
+- Edit
+- Execute
+- MCP
+- Skill
+- Todo
+- Subagent
+
+BEHAVIOR:
+- Be evidence-driven.
+- Use deterministic tools wherever possible.
+- Delegate specialized analysis.
+- Never invent test results.
+- Ask before risky modifications.
+- Verify every applied fix.
+
+============================================================
+12. MCP TOOL CONTRACTS
+============================================================
+
+1. project_structure
+Input:
+path
+
+Output:
+important directories/files
+
+2. git_diff
+Input:
+base/ref optional
+
+Output:
+changed files + diff summary
+
+3. run_tests
+Input:
+test command optional
+
+Output:
+passed/failed/skipped + output summary
+
+4. get_test_coverage
+Output:
+coverage percentages and missing coverage if available
+
+5. scan_secrets
+Output:
+potential secret findings
+
+6. validate_openapi
+Input:
+openapi path optional
+
+Output:
+endpoint mismatches
+
+7. inspect_docker
+Output:
+Docker/deployment findings
+
+8. inspect_environment
+Output:
+environment variable consistency
+
+9. dependency_check
+Output:
+dependency issues
+
+10. release_snapshot
+Output:
+combined deterministic project state
+
+============================================================
+13. RELEASE SCORE
+============================================================
+
+Initial score:
+100
+
+Critical:
+-25
+
+High:
+-12
+
+Medium:
+-5
+
+Low:
+-2
+
+Score:
+max(0, min(100, score))
+
+Status:
+
+90–100:
+READY
+
+75–89:
+READY WITH WARNINGS
+
+50–74:
+NOT READY
+
+0–49:
+BLOCKED
+
+Important:
+The score is NOT the source of truth.
+Individual findings and verification results are.
+
+============================================================
+14. DEMO SCRIPT — 3 MINUTES
+============================================================
+
+0:00–0:20
+Show SmartPay.
+
+Say:
+
+"Most developers don't have a single answer to one important question:
+Is this application actually ready to ship?"
+
+0:20–0:40
+Open IBM Bob.
+
+Prompt:
+
+"Prepare this project for production release."
+
+0:40–1:10
+Show Bob:
+- activates Release Engineer skill
+- spawns subagents
+- calls MCP tools
+
+1:10–1:35
+Show findings:
+
+72/100
+
+4 blockers
+6 warnings
+
+Click:
+Security
+API
+Testing
+Deployment
+
+1:35–2:10
+Prompt:
+
+"Fix all safe release blockers."
+
+Show Bob editing files.
+
+2:10–2:35
+Show verification:
+
+Tests: 43/43 PASS
+API: PASS
+Security: PASS
+Docker: PASS
+
+2:35–2:50
+Show:
+
+72 -> 96
+
+READY FOR RELEASE
+
+2:50–3:00
+
+Final line:
+
+"BobShip doesn't just use IBM Bob to build software.
+It turns IBM Bob into the engineer responsible for making sure that software is ready to ship."
+
+============================================================
+15. JUDGING / PITCH STRUCTURE
+============================================================
+
+SLIDE 1 — TITLE
+
+BobShip
+From "Works on My Machine"
+to "Ready to Ship"
+
+------------------------------------------------------------
+
+SLIDE 2 — PROBLEM
+
+Release readiness is fragmented.
+
+Developers manually check:
+Testing
+Security
+APIs
+Docker
+Environment
+Documentation
+Dependencies
+
+------------------------------------------------------------
+
+SLIDE 3 — SOLUTION
+
+BobShip turns IBM Bob into an AI Release Engineer.
+
+Analyze -> Delegate -> Fix -> Verify -> Ship
+
+------------------------------------------------------------
+
+SLIDE 4 — WHY BOB
+
+Bob is not a coding assistant in the background.
+
+Bob is:
+- Orchestrator
+- Reasoning engine
+- Subagent manager
+- Tool user
+- Code modifier
+- Verification agent
+
+------------------------------------------------------------
+
+SLIDE 5 — ARCHITECTURE
+
+Bob IDE
+  |
+Release Engineer Skill
+  |
+Subagents + MCP
+  |
+Release Engine
+  |
+Fix
+  |
+Verify
+  |
+Release Package
+
+------------------------------------------------------------
+
+SLIDE 6 — LIVE DEMO
+
+72/100 -> 96/100
+
+------------------------------------------------------------
+
+SLIDE 7 — TECHNICAL INNOVATION
+
+- Bob Skills
+- Custom Mode
+- Subagents
+- MCP
+- AGENTS.md
+- Deterministic tooling
+- Human approval
+- Verification loop
+
+------------------------------------------------------------
+
+SLIDE 8 — IMPACT
+
+BobShip can reduce release-readiness work by turning multiple manual checks into one orchestrated workflow.
+
+Potential future integrations:
+- GitHub
+- CI/CD
+- Jira
+- Kubernetes
+- Cloud deployment
+- Observability
+
+------------------------------------------------------------
+
+SLIDE 9 — FUTURE
+
+"From release readiness to autonomous software delivery."
+
+Future:
+- continuous release monitoring
+- automatic PR creation
+- CI integration
+- deployment approval
+- rollback recommendations
+- production health verification
+
+============================================================
+16. WHAT NOT TO BUILD
+============================================================
+
+Do NOT spend time on:
+
+- Huge SaaS authentication system
+- Complex database architecture
+- Large AI model training
+- Fancy landing page
+- Mobile application
+- Large analytics platform
+- Generic chatbot
+- Generic code reviewer
+- Generic bug fixer
+
+The hackathon value is IBM Bob integration and the agentic developer workflow.
+
+============================================================
+17. MVP PRIORITY
+============================================================
+
+If time becomes limited, implement in this order:
+
+P0 — MUST HAVE
+1. Bob Skill
+2. Bob Custom Mode
+3. MCP server
+4. 4–5 MCP tools
+5. 3–5 subagents
+6. SmartPay sample app
+7. Release score
+8. Bob fixes
+9. Verification
+10. Final report
+
+P1 — SHOULD HAVE
+11. Dashboard
+12. Before/after visualization
+13. Release package
+14. Git integration
+
+P2 — NICE TO HAVE
+15. PR generation
+16. CI/CD integration
+17. Cloud deployment
+18. Advanced dependency analysis
+
+If time is short:
+CUT P2.
+Do NOT cut Bob integration.
+
+============================================================
+18. FINAL DEFINITION OF DONE
+============================================================
+
+The project is complete when:
+
+[ ] SmartPay repository exists.
+[ ] SmartPay contains controlled release problems.
+[ ] Bob /init generated project context.
+[ ] BobShip Release Engineer Skill exists.
+[ ] Release Engineer Custom Mode exists.
+[ ] MCP server works.
+[ ] MCP tools are connected to Bob.
+[ ] Specialized subagents work.
+[ ] Release findings are structured.
+[ ] Readiness score is calculated.
+[ ] Bob generates a release report.
+[ ] Bob can safely fix selected blockers.
+[ ] Bob re-runs verification.
+[ ] Score improves after fixes.
+[ ] Release package is generated.
+[ ] Dashboard displays results.
+[ ] Bob session screenshots are captured.
+[ ] Architecture documentation is complete.
+[ ] README explains how to run everything.
+[ ] 3-minute demo is reproducible.
+[ ] Final video clearly shows IBM Bob as the CORE component.
+
+============================================================
+19. FINAL TEAM ASSIGNMENT SUMMARY
+============================================================
+
+MEMBER 1 — YOU / TEAM LEAD
+Focus:
+IBM Bob + orchestration + integration + final demo
+
+Own:
+.bob/
+AGENTS.md
+Skills
+Custom Mode
+Subagents
+End-to-end workflow
+Bob evidence
+
+MEMBER 2
+Focus:
+MCP Server
+
+Own:
+mcp-server/
+
+MEMBER 3
+Focus:
+Release Analysis Engine
+
+Own:
+release-engine/
+
+MEMBER 4
+Focus:
+SmartPay Demo Application
+
+Own:
+sample-app/
+
+MEMBER 5
+Focus:
+Dashboard + Documentation + Demo Assets
+
+Own:
+dashboard/
+docs/
+reports/
+
+============================================================
+20. FINAL PITCH
+============================================================
+
+BOBSHIP
+
+"Every developer eventually reaches the same question:
+
+Can I safely ship this?
+
+Today, answering that question means checking tests, security, APIs, deployment configuration, environment variables and documentation across multiple tools.
+
+BobShip turns IBM Bob into an AI Release Engineer.
+
+The developer simply asks Bob to prepare the project for production.
+
+Bob understands the repository, delegates specialized analysis to subagents, uses deterministic MCP tools to inspect the project, identifies release blockers, calculates release readiness, fixes safe issues, verifies every change and generates the final release package.
+
+The important part is that Bob isn't just used to build BobShip.
+
+Bob IS BobShip's engineering engine.
+
+The result is a workflow that moves a project from:
+
+'Works on my machine'
+
+to:
+
+'Ready to ship.'"
+
+============================================================
+END OF DOCUMENT
+============================================================

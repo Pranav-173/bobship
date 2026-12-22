@@ -1,0 +1,45 @@
+-- DashBoard:
+
+BobShip uses IBM Bob to orchestrate MCP-powered engineering checks and deterministically assess whether an application is ready for release, providing actionable blockers, warnings, scores, and release reports.
+
+What problem does BobShip solve? Before you release any piece of software, you have to answer a boring but critical question: is this actually safe to ship? That means checking a pile of unrelated things — hardcoded secrets, whether tests pass, whether the API matches its documentation, whether Docker is production-ready, whether environment variables are documented. Normally each of those lives in a different tool, checked separately, by hand.
+
+What does BobShip actually do? BobShip turns that whole checklist into one request to IBM Bob: "Analyze this repository for release readiness." Bob doesn't guess — it orchestrates a Model Context Protocol (MCP) server, a toolbox of small, deterministic tools that each check one specific thing (same input, same answer, every time — no AI randomness in the checking itself). The findings flow into a Python release engine we built, which normalizes and scores them into one of four outcomes: READY, READY WITH WARNINGS, NOT READY, or BLOCKED.
+
+One number that will come up twice in the deck and might confuse people if you don't pre-empt it: the deck says "7 engineering dimensions" (Secrets, Tests, APIs, Dependencies, Docker, Environment, Git). That's correct — it's the count of categories checked. What it doesn't say is that those 7 categories are covered by 10 individual MCP tools (some categories, like Testing, need two tools — one to run tests, one to check coverage). If anyone asks "how many tools do you have," the answer is ten; if they ask "how many things do you check," it's seven. Both numbers are real and both are right — just for different questions.
+
+"Getting a codebase to production isn't just about whether the code runs.
+Teams need to know whether the application is actually ready to ship—across deployment, security, APIs, dependencies, and other release-critical areas.
+That's the problem we built Bobship to solve."
+"Bobship turns that release-readiness process into an orchestrated workflow powered by IBM Bob."
+
+-- Readme:
+
+"Today, release checks are often fragmented.
+One person checks deployment configuration.
+Another checks security.
+Another verifies APIs and dependencies.
+The result is a collection of individual checks rather than one reliable release decision.
+We wanted to make that process coordinated, evidence-driven, and repeatable."
+
+-- Architecture:
+
+"Bobship uses IBM Bob as the orchestration layer.At the center is our Release Engineer workflow.Bob interprets the user's request and coordinates the appropriate release-readiness activities.The workflow uses MCP tools to collect evidence from the repository.That evidence is passed through our MCP adapter into a single Release Evaluation Engine.The evaluation engine is responsible for the deterministic release assessment.
+Finally, the results are presented through our dashboard."
+
+"This separation is important. Bob handles reasoning and orchestration.MCP handles evidence collection.The evaluation engine handles the actual release decision.And the dashboard visualizes the result."
+
+"We deliberately separated these responsibilities instead of putting the release logic directly inside the agent.
+This makes the system easier to test, easier to reason about, and more reliable for release decisions.
+The result isn't simply an AI-generated opinion.It's an evidence-backed release assessment."
+
+"Now let's see the workflow in action."
+
+-- IBM Bob;
+Prepare this repository for production release. Analyze its release readiness, identify any issues, and provide the evidence and recommendations needed to make the release decision.
+"I'm giving Bob a natural-language request rather than manually invoking each individual check."
+
+"Bob interprets the request and activates the Release Engineer workflow."	
+"The workflow then gathers evidence using our MCP tools.
+
+Rather than asking the model to guess whether the repository is ready, the tools inspect the actual release-relevant evidence."

@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "run_id": "cd46e90f30e540c9bed45b19a51d7918",
+  "decision": "ASSESSMENT INCOMPLETE",
+  "checks": {
+    "scan_secrets": "completed",
+    "inspect_docker": "completed",
+    "inspect_environment": "completed",
+    "validate_openapi": "skipped",
+    "dependency_check": "completed",
+    "git_diff": "completed",
+    "run_tests": "skipped"
+  },
+  "evidence_issues": [
+    "validate_openapi: skipped",
+    "run_tests: skipped"
+  ],
+  "scanned_at": "2026-09-27T11:31:23.810Z",
+  "commit": null,
+  "legacy": true,
+  "repository": "BobShip/fixtures/sample-repo",
+  "generated_at": "2026-12-22T06:28:48.233831+00:00",
+  "score": {
+    "score": 45,
+    "readiness": "BLOCKED",
+    "blocker_count": 0,
+    "warning_count": 11,
+    "info_count": 5
+  },
+  "findings": [
+    {
+      "source": "security",
+      "category": "security",
+      "severity": "INFO",
+      "title": "No obvious hardcoded secrets found across 6 text file(s) scanned.",
+      "message": "No obvious hardcoded secrets found across 6 text file(s) scanned.",
+      "file_path": null,
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "deployment",
+      "severity": "WARNING",
+      "title": "No Dockerfile or docker-compose file found in the project.",
+      "message": "No Dockerfile or docker-compose file found in the project.",
+      "file_path": null,
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "documentation",
+      "category": "documentation",
+      "severity": "INFO",
+      "title": "No environment variables referenced in code, and no .env.example needed.",
+      "message": "No environment variables referenced in code, and no .env.example needed.",
+      "file_path": null,
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "api",
+      "category": "api",
+      "severity": "INFO",
+      "title": "No OpenAPI spec file found (looked for openapi.yaml/json, swagger.yaml/json) \u0393\u00c7\u00f6 skipping API contract check.",
+      "message": "No OpenAPI spec file found (looked for openapi.yaml/json, swagger.yaml/json) \u0393\u00c7\u00f6 skipping API contract check.",
+      "file_path": null,
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "dependencies",
+      "severity": "INFO",
+      "title": "No package.json or requirements.txt found \u0393\u00c7\u00f6 nothing to check.",
+      "message": "No package.json or requirements.txt found \u0393\u00c7\u00f6 nothing to check.",
+      "file_path": null,
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "INFO",
+      "title": "9 file(s) changed on branch 'main' vs working tree.",
+      "message": "9 file(s) changed on branch 'main' vs working tree.",
+      "file_path": null,
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: e2e-snapshot-afterfix.json",
+      "message": "untracked: e2e-snapshot-afterfix.json",
+      "file_path": "e2e-snapshot-afterfix.json",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: e2e-snapshot-clean.json",
+      "message": "untracked: e2e-snapshot-clean.json",
+      "file_path": "e2e-snapshot-clean.json",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: e2e-snapshot-problematic.json",
+      "message": "untracked: e2e-snapshot-problematic.json",
+      "file_path": "e2e-snapshot-problematic.json",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: e2e_pipeline.py",
+      "message": "untracked: e2e_pipeline.py",
+      "file_path": "e2e_pipeline.py",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: mcp-server/e2e-snapshot-runner.mjs",
+      "message": "untracked: mcp-server/e2e-snapshot-runner.mjs",
+      "file_path": "mcp-server/e2e-snapshot-runner.mjs",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: reports/e2e-release-report-20260927-113006.md",
+      "message": "untracked: reports/e2e-release-report-20260927-113006.md",
+      "file_path": "reports/e2e-release-report-20260927-113006.md",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: reports/e2e-release-report-20260927-113014.md",
+      "message": "untracked: reports/e2e-release-report-20260927-113014.md",
+      "file_path": "reports/e2e-release-report-20260927-113014.md",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: reports/e2e-release-report-20260927-113049.md",
+      "message": "untracked: reports/e2e-release-report-20260927-113049.md",
+      "file_path": "reports/e2e-release-report-20260927-113049.md",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "deployment",
+      "category": "git",
+      "severity": "WARNING",
+      "title": "untracked: reports/e2e-release-report-20260927-113103.md",
+      "message": "untracked: reports/e2e-release-report-20260927-113103.md",
+      "file_path": "reports/e2e-release-report-20260927-113103.md",
+      "line": null,
+      "remediation": null
+    },
+    {
+      "source": "test",
+      "category": "testing",
+      "severity": "WARNING",
+      "title": "No test runner detected (no package.json 'test' script, pytest config, or tests/ directory).",
+      "message": "No test runner detected (no package.json 'test' script, pytest config, or tests/ directory).",
+      "file_path": null,
+      "line": null,
+      "remediation": null
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>bobship · Release Readiness</title>
+<style>
+  :root{
+    --bg:#0E1116; --panel:#161A21; --panel-alt:#1C212B; --border:#262C38;
+    --text:#E8EAF0; --text-dim:#8890A0; --accent:#2DD4BF;
+    --critical:#F0465C; --high:#F97316; --medium:#EAB308; --low:#38BDF8; --info:#64748B;
+    --good:#22C55E;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+    line-height:1.5;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,monospace;}
+  .wrap{max-width:960px; margin:0 auto; padding:40px 24px 80px;}
+
+  header{display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:36px; flex-wrap:wrap;}
+  .brand{font-family:ui-monospace,monospace; color:var(--accent); font-size:0.9rem; letter-spacing:0.02em; margin-bottom:6px;}
+  h1{font-size:1.9rem; margin:0 0 8px; font-weight:650; letter-spacing:-0.01em;}
+  .tagline{color:var(--text-dim); margin:0; max-width:46ch; font-size:0.95rem;}
+
+  .loadbar{display:flex; gap:8px; flex-wrap:wrap;}
+  button{
+    background:var(--panel-alt); color:var(--text); border:1px solid var(--border);
+    padding:9px 14px; border-radius:8px; font-size:0.85rem; cursor:pointer;
+    font-family:inherit; transition:border-color .15s, background .15s;
+  }
+  button:hover{border-color:#3A4254; background:#20262f;}
+  button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  button.primary{background:var(--accent); color:#04211D; border-color:var(--accent); font-weight:600;}
+  button.primary:hover{filter:brightness(1.08);}
+  button.active{border-color:var(--accent); color:var(--accent);}
+
+  #inputPanel{display:none; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:28px;}
+  #inputPanel.open{display:block;}
+  #inputPanel textarea{
+    width:100%; min-height:140px; background:var(--bg); color:var(--text);
+    border:1px solid var(--border); border-radius:8px; padding:12px; font-family:ui-monospace,monospace;
+    font-size:0.8rem; resize:vertical;
+  }
+  #inputPanel .row{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  #inputPanel p{color:var(--text-dim); font-size:0.8rem; margin:10px 0 0;}
+  #parseError{color:var(--critical); font-size:0.82rem; margin-top:8px; display:none;}
+
+  #empty{border:1px dashed var(--border); border-radius:12px; padding:56px 24px; text-align:center; color:var(--text-dim);}
+  #empty h2{color:var(--text); font-size:1.1rem; margin:0 0 8px;}
+
+  #report{display:none;}
+  #report.open{display:block;}
+
+  .grid-top{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;}
+  @media (max-width:640px){ .grid-top{grid-template-columns:1fr;} }
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:22px;}
+  .card .label{color:var(--text-dim); font-size:0.78rem; margin-bottom:10px;}
+
+  .score-num{font-size:3rem; font-weight:700; line-height:1; letter-spacing:-0.02em;}
+  .score-tag{display:inline-block; margin-top:10px; padding:3px 10px; border-radius:6px; font-size:0.78rem; font-weight:600;}
+  .target-line{margin-top:14px; color:var(--text-dim); font-size:0.8rem;}
+  .target-line .mono{color:var(--text);}
+
+  .ba-row{display:flex; align-items:baseline; gap:14px; margin-top:6px;}
+  .ba-num{font-size:1.9rem; font-weight:700;}
+  .ba-arrow{color:var(--text-dim); font-size:1.3rem;}
+  .ba-delta{font-size:0.85rem; font-weight:600; padding:2px 8px; border-radius:6px;}
+  .no-ba{color:var(--text-dim); font-size:0.85rem;}
+
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px;}
+  .chip{
+    border:1px solid var(--border); border-radius:999px; padding:6px 14px; font-size:0.8rem;
+    display:flex; align-items:center; gap:7px; background:var(--panel); cursor:pointer; user-select:none;
+  }
+  .chip .dot{width:8px; height:8px; border-radius:50%;}
+  .chip.active{border-color:currentColor;}
+
+  table{width:100%; border-collapse:collapse; font-size:0.85rem;}
+  thead th{
+    text-align:left; color:var(--text-dim); font-weight:500; font-size:0.75rem;
+    padding:0 12px 10px; border-bottom:1px solid var(--border);
+  }
+  tbody td{padding:12px; border-bottom:1px solid var(--border); vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--panel-alt);}
+  .sev-badge{display:inline-block; padding:2px 9px; border-radius:5px; font-size:0.72rem; font-weight:600; text-transform:lowercase;}
+  .loc{color:var(--text-dim); white-space:nowrap;}
+  .msg{max-width:420px;}
+  .status-pass::before{content:"✓ "; color:var(--good);}
+  .status-fail::before{content:"✕ "; color:var(--critical);}
+  .status-warning::before{content:"! "; color:var(--high);}
+  .status-info::before{content:"i "; color:var(--info);}
+
+  footer{margin-top:36px; color:var(--text-dim); font-size:0.78rem; border-top:1px solid var(--border); padding-top:18px;}
+
+  @media (prefers-reduced-motion:no-preference){
+    #report.open, #inputPanel.open{ animation:fade .25s ease; }
+    @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+  }
+#parseError { color:inherit }
+details { margin:1rem 0 } #checks {line-height:1.7} #report {overflow-x:auto} button:focus-visible {outline:2px solid currentColor}
+button[aria-pressed="true"] {border-color:var(--accent);color:var(--accent)}
+#scoreTag[data-decision="BLOCKED"],#scoreTag[data-decision="NOT READY"] {color:var(--critical)}
+#scoreTag[data-decision="READY"] {color:var(--good)}
+#scoreTag[data-decision="ASSESSMENT INCOMPLETE"],#scoreTag[data-decision="READY WITH WARNINGS"] {color:var(--medium)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand">bobship</div>
+      <h1>Release Readiness</h1>
+      <p class="tagline">Review the release decision, check results, and findings for a repository revision.</p>
+    </div>
+    <div class="loadbar">
+      <button id="toggleInput">Load report</button>
+      <button id="loadSample">View demo</button>
+    </div>
+  </header>
+
+  <div id="inputPanel">
+    <div class="row">
+      <strong style="font-size:0.85rem;">Paste report JSON</strong>
+      <button id="renderBtn" class="primary">Render</button>
+    </div>
+    <textarea id="jsonInput" placeholder='Paste an engine report or a before/after report pair.'></textarea>
+    <p>Use the JSON published by the release engine. For a local file, paste its contents here.</p>
+    
+  </div>
+
+  <p id="parseError" role="status" aria-live="polite"></p>
+  <div id="empty">
+    <h2>No report loaded yet</h2>
+    <p>Load a report to see the readiness score and findings.</p>
+  </div>
+
+  <div id="report">
+    <div class="grid-top">
+      <div class="card">
+        <div class="label">Release decision</div>
+        <div class="score-num" id="scoreNum">—</div>
+        <span class="score-tag" id="scoreTag"></span>
+        <div class="target-line" id="targetLine"></div>
+      </div>
+      <div class="card">
+        <div class="label">Run comparison</div>
+        <div id="baContent"><span class="no-ba">Load a report with "before" and "after" snapshots to see improvement over time.</span></div>
+      </div>
+    </div>
+
+    <details open><summary>Check evidence</summary><ul id="checks"></ul></details>
+    <div class="chips" id="chips"></div>
+
+    <table>
+      <thead>
+        <tr><th style="width:90px;">Severity</th><th style="width:110px;">Category</th><th style="width:170px;">Location</th><th>Finding</th><th>Suggested action</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <footer id="footerMeta"></footer>
+  </div>
+</div>
+
+<script src="release-dashboard.js"></script>
+</body>
+</html>
