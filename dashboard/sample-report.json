@@ -62,8 +62,8 @@
       "source": "api",
       "category": "api",
       "severity": "INFO",
-      "title": "No OpenAPI spec file found (looked for openapi.yaml/json, swagger.yaml/json) \u0393\u00c7\u00f6 skipping API contract check.",
-      "message": "No OpenAPI spec file found (looked for openapi.yaml/json, swagger.yaml/json) \u0393\u00c7\u00f6 skipping API contract check.",
+      "title": "No OpenAPI spec file found (looked for openapi.yaml/json, swagger.yaml/json) — skipping API contract check.",
+      "message": "No OpenAPI spec file found (looked for openapi.yaml/json, swagger.yaml/json) — skipping API contract check.",
       "file_path": null,
       "line": null,
       "remediation": null
@@ -72,8 +72,8 @@
       "source": "deployment",
       "category": "dependencies",
       "severity": "INFO",
-      "title": "No package.json or requirements.txt found \u0393\u00c7\u00f6 nothing to check.",
-      "message": "No package.json or requirements.txt found \u0393\u00c7\u00f6 nothing to check.",
+      "title": "No package.json or requirements.txt found — nothing to check.",
+      "message": "No package.json or requirements.txt found — nothing to check.",
       "file_path": null,
       "line": null,
       "remediation": null

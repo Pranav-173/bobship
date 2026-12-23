@@ -36,28 +36,38 @@ export function runCommand(
       return;
     }
 
+    let settled = false;
+    const finish = (result: ExecResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(result);
+    };
+
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill("SIGKILL");
     }, timeoutMs);
 
     child.stdout?.on("data", (d) => {
-      stdout += d.toString();
+      if (stdout.length <= 500_000) {
+        stdout += d.toString();
+      }
       if (stdout.length > 500_000) child.kill("SIGKILL"); // guard against runaway output
     });
     child.stderr?.on("data", (d) => {
-      stderr += d.toString();
+      if (stderr.length <= 200_000) {
+        stderr += d.toString();
+      }
       if (stderr.length > 200_000) child.kill("SIGKILL");
     });
 
     child.on("error", (err) => {
-      clearTimeout(timer);
-      resolve({ stdout, stderr: stderr + `\n${err.message}`, code: -1, timedOut });
+      finish({ stdout, stderr: stderr + `\n${err.message}`, code: -1, timedOut });
     });
 
     child.on("close", (code) => {
-      clearTimeout(timer);
-      resolve({ stdout, stderr, code, timedOut });
+      finish({ stdout, stderr, code, timedOut });
     });
   });
 }

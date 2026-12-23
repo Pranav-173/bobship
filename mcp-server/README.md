@@ -67,7 +67,7 @@ npm run build
 
 A fixture repo with known, intentional issues ships in `fixtures/sample-repo/`
 (a hardcoded Stripe key, an undocumented env var, a missing Docker
-healthcheck, an undocumented `/orders` route, an unpinned dependency). Run:
+healthcheck, an unimplemented `/orders` route, an unpinned dependency). Run:
 
 ```bash
 npm run smoke-test
@@ -117,14 +117,15 @@ Bob should be able to call e.g. `scan_secrets` and get back real JSON.
 ```
 mcp-server/
 ├── src/
-│   ├── index.ts          # Server entry point — registers all 10 tools
+│   ├── index.ts          # Server entry point — registers all 11 tools
 │   ├── lib/
 │   │   ├── findings.ts   # Shared Finding type + builders (pass/warning/fail/info)
 │   │   ├── exec.ts       # Timeout-guarded subprocess execution
 │   │   └── fsutils.ts    # Directory walking, safe file reads, path resolution
 │   ├── tools/            # One file per tool group
 │   └── scripts/
-│       └── smoke-test.ts # Self-test against fixtures/sample-repo
+│       ├── smoke-test.ts      # Self-test against fixtures/sample-repo
+│       └── regression-test.ts # Security & edge-case regression suite (`npm test`)
 ├── fixtures/sample-repo/ # Known-bad fixture used by the smoke test
 └── dist/                 # Compiled output (git-ignored)
 ```

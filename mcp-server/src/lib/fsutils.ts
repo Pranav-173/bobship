@@ -26,6 +26,7 @@ export const TEXT_EXTENSIONS = new Set([
   ".py", ".rb", ".go", ".java", ".kt", ".rs", ".php",
   ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg",
   ".env", ".example", ".sample",
+  ".pem", ".key",
   ".md", ".txt",
   ".html", ".css", ".sql",
   ".sh", ".bash",
@@ -95,8 +96,8 @@ export async function readTextFileSafe(absPath: string): Promise<string | null> 
 
 export async function fileExists(absPath: string): Promise<boolean> {
   try {
-    await fs.access(absPath);
-    return true;
+    const stat = await fs.lstat(absPath);
+    return !stat.isSymbolicLink();
   } catch {
     return false;
   }
@@ -105,14 +106,27 @@ export async function fileExists(absPath: string): Promise<boolean> {
 /** Finds the first file (relative to root) matching any of the given candidate names. */
 export async function findFirstExisting(root: string, candidates: string[]): Promise<string | null> {
   for (const c of candidates) {
-    const abs = resolveTarget(root, c);
-    if (await fileExists(abs)) return abs;
+    let abs: string;
+    try {
+      abs = resolveTarget(root, c);
+    } catch {
+      continue;
+    }
+    try {
+      const stat = await fs.lstat(abs);
+      if (stat.isFile()) return abs;
+    } catch {
+      // missing candidate
+    }
   }
   return null;
 }
 
 /** Resolves a user-supplied relative path against the server's working directory, rejecting escapes. */
 export function resolveTarget(root: string, userPath: string | undefined): string {
+  if (userPath !== undefined && userPath.includes("\0")) {
+    throw new Error("Path contains an invalid null byte.");
+  }
   const base = realpathSync(root);
   const resolved = path.resolve(base, userPath ?? ".");
   const relative = path.relative(base, resolved);
@@ -125,6 +139,16 @@ export function resolveTarget(root: string, userPath: string | undefined): strin
     if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) {
       throw new Error("Symbolic links are outside the scan policy.");
     }
+  }
+  return resolved;
+}
+
+/** Resolves a user-supplied path and verifies it points to an existing non-symlink directory. */
+export function resolveTargetDir(root: string, userPath: string | undefined): string {
+  const resolved = resolveTarget(root, userPath);
+  const stat = lstatSync(resolved, { throwIfNoEntry: false });
+  if (!stat || !stat.isDirectory()) {
+    throw new Error(`Target path '${userPath ?? "."}' is not an existing directory.`);
   }
   return resolved;
 }

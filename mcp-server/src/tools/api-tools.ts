@@ -1,6 +1,6 @@
 import path from "node:path";
 import * as yaml from "js-yaml";
-import { type WalkedFile, resolveTarget, findFirstExisting, readTextFileSafe, walkFiles } from "../lib/fsutils.js";
+import { type WalkedFile, resolveTarget, resolveTargetDir, findFirstExisting, readTextFileSafe, walkFiles } from "../lib/fsutils.js";
 import { buildResult, fail, info, pass, warning, type ToolResult } from "../lib/findings.js";
 
 export interface ValidateOpenapiInput {
@@ -41,9 +41,12 @@ async function extractSpecRoutes(specPath: string): Promise<{ method: string; ro
   } catch {
     return null;
   }
-  const paths = doc?.paths ?? {};
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return null;
+  const paths = doc.paths;
+  if (paths !== undefined && (paths === null || typeof paths !== "object" || Array.isArray(paths))) return null;
   const routes: { method: string; route: string }[] = [];
-  for (const [route, methods] of Object.entries<any>(paths)) {
+  for (const [route, methods] of Object.entries<any>(paths ?? {})) {
+    if (!methods || typeof methods !== "object" || Array.isArray(methods)) continue;
     for (const method of Object.keys(methods)) {
       if (["get", "post", "put", "patch", "delete"].includes(method.toLowerCase())) {
         routes.push({ method: method.toLowerCase(), route: normalizeRoute(route) });
@@ -54,7 +57,7 @@ async function extractSpecRoutes(specPath: string): Promise<{ method: string; ro
 }
 
 async function extractCodeRoutes(targetDir: string, backendSubdir: string | undefined, inventory?: WalkedFile[]): Promise<RouteRef[]> {
-  const scanRoot = backendSubdir ? resolveTarget(targetDir, backendSubdir) : targetDir;
+  const scanRoot = backendSubdir ? resolveTargetDir(targetDir, backendSubdir) : targetDir;
   const files = inventory && !backendSubdir
     ? inventory.filter(f => f.relPath.split(path.sep).length <= 13)
     : await walkFiles(scanRoot, { maxDepth: 12 });

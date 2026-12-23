@@ -22,11 +22,11 @@ import sys
 import tempfile
 import unittest
 
-# Ensure the src package is importable regardless of where pytest is invoked.
-_HERE = os.path.dirname(__file__)
-_SRC_PARENT = os.path.join(_HERE, "src")
-if os.path.dirname(_SRC_PARENT) not in sys.path:
-    sys.path.insert(0, os.path.dirname(_SRC_PARENT))
+# Ensure the src package is importable regardless of where tests are invoked.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ENGINE_ROOT = os.path.dirname(_HERE)
+if _ENGINE_ROOT not in sys.path:
+    sys.path.insert(0, _ENGINE_ROOT)
 
 from src.models import Finding, ReadinessState, ReleaseReport, ReleaseScore, Severity
 from src.analyzer import (
@@ -221,9 +221,11 @@ class TestNormalizeFinding(unittest.TestCase):
         self.assertEqual(f.line, 42)
 
     def test_invalid_line_becomes_none(self):
-        raw = make_raw(line="not-a-number")
-        f = normalize_finding(raw)
-        self.assertIsNone(f.line)
+        for bad_line in ("not-a-number", 0, -5, True, False, 3.14):
+            with self.subTest(bad_line=bad_line):
+                raw = make_raw(line=bad_line)
+                f = normalize_finding(raw)
+                self.assertIsNone(f.line)
 
     def test_missing_title_uses_message(self):
         raw = {"source": "test", "category": "x", "severity": "info",
@@ -558,14 +560,21 @@ class TestEdgeCases(unittest.TestCase):
 
     def test_finding_with_pipe_in_title_escapes_in_table(self):
         findings = [Finding(
-            source="test", category="x", severity=Severity.WARNING,
-            title="Check A | Check B",
+            source="test|src", category="x\ny", severity=Severity.WARNING,
+            title="Check A | Check B\nLine 2",
+            file_path="dir/a|b.py",
+            remediation="Fix 1\nFix 2",
         )]
         release_score = score_findings(findings)
         report = ReleaseReport(score=release_score, findings=findings,
                                repository="repo")
         md = generate_report(report, output_dir=False)
         self.assertIn("&#124;", md)
+        self.assertIn("Check A &#124; Check B Line 2", md)
+        self.assertIn("Fix 1 Fix 2", md)
+        self.assertIn("test&#124;src", md)
+        self.assertIn("x y", md)
+        self.assertNotIn("**Score band:****", md)
 
     def test_score_clamped_not_negative(self):
         findings = [make_finding(Severity.BLOCKER) for _ in range(100)]

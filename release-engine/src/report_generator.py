@@ -35,6 +35,11 @@ def _section(title: str, level: int = 2) -> str:
     return f"\n{'#' * level} {title}\n"
 
 
+def _escape_cell(value: str) -> str:
+    """Escape Markdown table delimiters and collapse line breaks inside a cell."""
+    return value.replace("\r\n", " ").replace("\r", " ").replace("\n", " ").replace("|", "&#124;")
+
+
 def _findings_table(findings: List[Finding]) -> str:
     """Render a Markdown table of findings."""
     if not findings:
@@ -45,12 +50,14 @@ def _findings_table(findings: List[Finding]) -> str:
         "|----------|--------|----------|-------|------|------|-------------|",
     ]
     for f in findings:
-        file_part = f.file_path or "—"
+        source = _escape_cell(f.source)
+        category = _escape_cell(f.category)
+        file_part = _escape_cell(f.file_path or "—").replace("`", "'")
         line_part = str(f.line) if f.line is not None else "—"
-        remediation = (f.remediation or "—").replace("|", "&#124;")
-        title = f.title.replace("|", "&#124;")
+        remediation = _escape_cell(f.remediation or "—")
+        title = _escape_cell(f.title)
         lines.append(
-            f"| `{f.severity.value}` | {f.source} | {f.category} "
+            f"| `{f.severity.value}` | {source} | {category} "
             f"| {title} | `{file_part}` | {line_part} | {remediation} |"
         )
     return "\n".join(lines) + "\n"
@@ -126,7 +133,7 @@ def generate_report(
     lines.append(f"**Run:** {report.run_id or 'local preview'}  ")
     lines.append(f"**Scan time:** {report.scanned_at or 'unknown'}  ")
     lines.append(f"**Commit:** {report.commit or 'unknown'}  ")
-    lines.append(f"**Score band:**** {badge} `{score.readiness.value}`  ")
+    lines.append(f"**Score band:** {badge} `{score.readiness.value}`  ")
     lines.append(f"**Diagnostic score:** {score.score} / 100  \n")
 
     # ── Summary ───────────────────────────────────────────────────────────────

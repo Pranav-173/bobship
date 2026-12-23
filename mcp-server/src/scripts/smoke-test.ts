@@ -3,7 +3,7 @@
  * Self-contained CLI smoke test — no external repo required.
  * Runs every tool against fixtures/sample-repo (which has known, intentional
  * issues: a hardcoded secret, an undocumented env var, no Docker healthcheck,
- * an undocumented /orders route, and an unpinned dependency) and asserts each
+ * an unimplemented /orders route, and an unpinned dependency) and asserts each
  * tool actually flags what it's supposed to. Exits 1 on any failure so it can
  * be wired into CI.
  *

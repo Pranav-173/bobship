@@ -45,13 +45,13 @@ import sys
 import os
 
 # Allow running as `python release-engine/__main__.py` from the repo root or from
-# release-engine/ by adding the src directory to the path if needed.
-_SRC_DIR = os.path.dirname(__file__)
-if _SRC_DIR not in sys.path:
-    sys.path.insert(0, os.path.dirname(_SRC_DIR))
+# release-engine/ by adding the release-engine directory to the path if needed.
+_ENGINE_DIR = os.path.dirname(os.path.abspath(__file__))
+if _ENGINE_DIR not in sys.path:
+    sys.path.insert(0, _ENGINE_DIR)
 
-from src.assessment import build_report
-from src.report_generator import generate_report  # noqa: E402  (after path setup)
+from src.assessment import build_report  # noqa: E402  (after path setup)
+from src.report_generator import generate_report  # noqa: E402
 from src.models import ReleaseReport  # noqa: E402
 
 
@@ -108,7 +108,7 @@ def main(argv=None) -> int:
         if args.findings_file == "-":
             raw_text = sys.stdin.read()
         else:
-            with open(args.findings_file, encoding="utf-8") as fh:
+            with open(args.findings_file, encoding="utf-8-sig") as fh:
                 raw_text = fh.read()
     except OSError as exc:
         print(f"ERROR: Could not read findings: {exc}", file=sys.stderr)
@@ -131,18 +131,22 @@ def main(argv=None) -> int:
     # ── Output ────────────────────────────────────────────────────────────────
     # Use UTF-8 so emoji/unicode in the report renders on Windows consoles
     # that default to a legacy code page.
-    safe_out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
-    safe_out.write(markdown + "\n")
-    safe_out.flush()
-    safe_out.detach()
+    if hasattr(sys.stdout, "buffer"):
+        safe_out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+        safe_out.write(markdown + "\n")
+        safe_out.flush()
+        safe_out.detach()
+    else:
+        sys.stdout.write(markdown + "\n")
+        sys.stdout.flush()
 
     if args.emit_json:
         print("\n--- JSON ---")
         print(report.to_json())
 
     if not args.no_write:
-        effective_dir = output_dir or os.path.normpath(
-            os.path.join(_SRC_DIR, "..", "..", "reports")
+        effective_dir = args.output_dir or os.path.normpath(
+            os.path.join(_ENGINE_DIR, "..", "reports")
         )
         print(f"\nReport written to: {effective_dir}/", file=sys.stderr)
 
