@@ -5,7 +5,7 @@ import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
-import { resolveTarget } from "./lib/fsutils.js";
+import { resolveTargetDir } from "./lib/fsutils.js";
 import { projectStructure } from "./tools/project-structure.js";
 import { gitDiff } from "./tools/git-tools.js";
 import { scanSecrets } from "./tools/security-tools.js";
@@ -60,7 +60,7 @@ Use when: understanding an unfamiliar repository's layout before deeper checks.`
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ path: p, maxDepth }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await projectStructure(REPO_ROOT, target, { maxDepth }));
   }
 );
@@ -85,7 +85,7 @@ Use when: understanding what changed since the last release/commit.`,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ path: p, against }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await gitDiff(REPO_ROOT, target, { against }));
   }
 );
@@ -110,7 +110,7 @@ Use when: checking for exposed credentials before a release.`,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ path: p }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await scanSecrets(REPO_ROOT, target, {}));
   }
 );
@@ -135,7 +135,7 @@ Use when: verifying required config is documented before deployment.`,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ path: p, envExampleFile }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await inspectEnvironment(REPO_ROOT, target, { envExampleFile }));
   }
 );
@@ -159,7 +159,7 @@ Use when: verifying deployment configuration before shipping.`,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ path: p }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await inspectDocker(REPO_ROOT, target, {}));
   }
 );
@@ -186,7 +186,7 @@ Use when: checking frontend/backend/API-doc drift before a release.`,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ path: p, specFile, backendDir }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await validateOpenapi(REPO_ROOT, target, { specFile, backendDir }));
   }
 );
@@ -211,7 +211,7 @@ Use when: verifying the test suite is green before/after a fix.`,
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   async ({ path: p, timeoutMs }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await runTests(REPO_ROOT, target, { timeoutMs }));
   }
 );
@@ -235,7 +235,7 @@ Use when: assessing whether critical paths are tested.`,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   async ({ path: p }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await getTestCoverage(REPO_ROOT, target, {}));
   }
 );
@@ -260,7 +260,7 @@ Use when: checking dependency hygiene before a release.`,
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   },
   async ({ path: p, runAudit }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await dependencyCheck(REPO_ROOT, target, { runAudit }));
   }
 );
@@ -287,7 +287,7 @@ Use when: Bob needs the full picture in one call, e.g. at the start of "prepare 
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   async ({ path: p, skipTests }) => {
-    const target = resolveTarget(REPO_ROOT, p);
+    const target = resolveTargetDir(REPO_ROOT, p);
     return jsonResult(await releaseSnapshot(REPO_ROOT, target, { skipTests }));
   }
 );
@@ -303,15 +303,19 @@ server.registerTool("publish_release_report", {
 }, async ({ snapshot, repository }) => {
   const python = process.env.BOBSHIP_PYTHON || (process.platform === "win32" ? "python" : "python3");
   const runId = await new Promise<string>((resolve, reject) => {
-    const child = execFile(python, [publisher, "-", "--repository", repository, "--output-dir", outputDir],
-      { timeout: 60000 }, (error, stdout, stderr) => {
+    const child = execFile(
+      python,
+      [publisher, "-", `--repository=${repository}`, `--output-dir=${outputDir}`],
+      { timeout: 60000, env: { ...process.env, PYTHONUTF8: "1" } },
+      (error, stdout, stderr) => {
         const id = stdout.trim();
         if ((error && error.code !== 2) || !/^[a-f0-9]{32}$/.test(id)) {
           reject(new Error(stderr.trim() || "Report publication failed."));
         } else {
           resolve(id);
         }
-      });
+      }
+    );
     child.stdin?.on("error", reject);
     child.stdin?.end(JSON.stringify(snapshot));
   });

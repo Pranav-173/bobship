@@ -40,7 +40,10 @@ def assess(snapshot, repository=None):
     if "counts" in snapshot:
         counts = {key: sum(row["status"] == key for row in valid)
                   for key in ("pass", "warning", "fail", "info")}
-        if snapshot["counts"] != counts:
+        raw_counts = snapshot["counts"]
+        if (not isinstance(raw_counts, dict)
+                or any(isinstance(v, bool) or not isinstance(v, int) for v in raw_counts.values())
+                or raw_counts != counts):
             issues.append("Finding counts disagree with the snapshot envelope.")
     checks = snapshot.get("checks")
     legacy = "checks" not in snapshot
@@ -49,13 +52,13 @@ def assess(snapshot, repository=None):
         checks = {name: "completed" for name in REQUIRED if name in ran}
         for row in valid:
             message = row["message"].lower()
-            if row["category"] == "testing" and "no test runner detected" in message:
+            if row["category"] == "testing" and ("no test runner detected" in message or "no supported test runner detected" in message):
                 checks["run_tests"] = "skipped"
-            elif row["category"] == "testing" and ("not installed" in message or "was killed" in message):
+            elif row["category"] == "testing" and ("not installed" in message or "was killed" in message or "is unavailable" in message):
                 checks["run_tests"] = "error"
             elif row["category"] == "api" and "skipping api contract" in message:
                 checks["validate_openapi"] = "skipped"
-            elif row["category"] == "git" and "not a git repository" in message:
+            elif row["category"] == "git" and ("not a git repository" in message or "git working tree unavailable" in message or "git inspection did not complete" in message):
                 checks["git_diff"] = "error"
     if not isinstance(checks, dict):
         checks = {}
@@ -67,7 +70,19 @@ def assess(snapshot, repository=None):
     stamp = snapshot.get("generatedAt")
     if not isinstance(target, str) or not target.strip() or not isinstance(stamp, str) or not stamp.strip():
         issues.append("Missing target or scan time.")
-    return build_report(findings_from_snapshot({"findings": valid}), repository or (target if isinstance(target, str) and target else "unknown"),
-                        checks=outcomes, evidence_issues=issues, assessed=True,
-                        scanned_at=stamp if isinstance(stamp, str) else None,
-                        commit=snapshot.get("commit") if isinstance(snapshot.get("commit"), str) else None, legacy=legacy)
+    repo_name = (
+        (repository.strip() if isinstance(repository, str) else "")
+        or (target.strip() if isinstance(target, str) else "")
+        or "unknown"
+    )
+    commit_val = snapshot.get("commit")
+    return build_report(
+        findings_from_snapshot({"findings": valid}),
+        repo_name,
+        checks=outcomes,
+        evidence_issues=issues,
+        assessed=True,
+        scanned_at=stamp.strip() if isinstance(stamp, str) and stamp.strip() else None,
+        commit=commit_val.strip() if isinstance(commit_val, str) and commit_val.strip() else None,
+        legacy=legacy,
+    )

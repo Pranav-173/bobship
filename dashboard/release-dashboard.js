@@ -25,6 +25,10 @@ function validate(report) {
       (report.evidence_issues.length || checkNames.some(name => report.checks[name] !== "completed"))) {
     throw new Error("Release decision conflicts with missing check evidence.");
   }
+  if (report.decision !== "ASSESSMENT INCOMPLETE" && report.decision !== "BLOCKED" &&
+      report.findings.some(f => f.severity === "BLOCKER")) {
+    throw new Error("Release decision conflicts with unresolved blocker findings.");
+  }
   return report;
 }
 
@@ -34,18 +38,22 @@ function node(tag, text) {
   return element;
 }
 
-function status(text) {
-  byId("parseError").textContent = text;
-  byId("parseError").style.display = text ? "block" : "none";
+function status(text, isError = false) {
+  const el = byId("parseError");
+  el.textContent = text;
+  el.dataset.state = isError ? "error" : "info";
+  el.style.display = text ? "block" : "none";
 }
 
 function render(data, demo = false) {
-  const pair = object(data) && ("before" in data || "after" in data);
+  const pair = object(data) && (Object.hasOwn(data, "before") || Object.hasOwn(data, "after"));
   const after = validate(pair ? data.after : data);
   const before = pair ? validate(data.before) : null;
   let comparison = "Load two reports to compare runs.";
   if (before) {
-    if (before.repository !== after.repository || ["unknown", "."].includes(after.repository)) {
+    const beforeRepo = before.repository.trim();
+    const afterRepo = after.repository.trim();
+    if (beforeRepo !== afterRepo || ["unknown", "."].includes(afterRepo)) {
       throw new Error("Comparison requires the same named repository.");
     }
     const comparable = [before, after].every(r => r.decision !== "ASSESSMENT INCOMPLETE") &&
@@ -79,6 +87,8 @@ function render(data, demo = false) {
   }
   chips.replaceChildren(...["All", ...levels].map(level => {
     const button = node("button", level + " (" + rows.filter(f => level === "All" || f.severity === level).length + ")");
+    button.type = "button";
+    button.className = "chip";
     button.dataset.level = level;
     button.onclick = () => filter(level);
     return button;
@@ -95,7 +105,7 @@ function render(data, demo = false) {
 function failure(error) {
   byId("report").classList.remove("open");
   byId("empty").style.display = "block";
-  status(error.message);
+  status(error && error.message ? error.message : "Failed to load report.", true);
 }
 
 async function load(url, demo = false) {
@@ -112,12 +122,16 @@ async function load(url, demo = false) {
   }
 }
 
-byId("toggleInput").onclick = () => byId("inputPanel").classList.toggle("open");
+byId("toggleInput").onclick = () => {
+  const open = byId("inputPanel").classList.toggle("open");
+  byId("toggleInput").setAttribute("aria-expanded", String(Boolean(open)));
+};
 byId("renderBtn").onclick = () => {
   ++request;
   try {
     render(JSON.parse(byId("jsonInput").value));
     byId("inputPanel").classList.remove("open");
+    byId("toggleInput").setAttribute("aria-expanded", "false");
   } catch (error) { failure(error); }
 };
 byId("loadSample").onclick = () => load("sample-report.json", true);
