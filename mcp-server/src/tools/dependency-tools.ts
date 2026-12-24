@@ -31,6 +31,9 @@ export async function dependencyCheck(root: string, targetDir: string, input: De
     if (raw) {
       try {
         const pkg = JSON.parse(raw);
+        if (!pkg || typeof pkg !== "object" || Array.isArray(pkg)) {
+          throw new Error("not an object");
+        }
         const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
         const wildcards = Object.entries(deps).filter(([, v]) => v === "*" || v === "latest");
         for (const [name] of wildcards) {
@@ -57,6 +60,8 @@ export async function dependencyCheck(root: string, targetDir: string, input: De
           } else {
             findings.push(pass("dependencies", "npm audit: no known vulnerabilities."));
           }
+        } else {
+          findings.push(info("dependencies", "npm audit did not return vulnerability metadata (check npm/network availability)."));
         }
       } catch {
         findings.push(info("dependencies", "npm audit ran but its output could not be parsed (or npm audit failed — check network access)."));
@@ -69,7 +74,10 @@ export async function dependencyCheck(root: string, targetDir: string, input: De
   if (await fileExists(reqPath)) {
     checkedAny = true;
     const raw = (await readTextFileSafe(reqPath)) ?? "";
-    const lines = raw.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+    const lines = raw
+      .split("\n")
+      .map((l) => l.replace(/#.*$/, "").trim())
+      .filter((l) => l && !l.startsWith("-"));
     const unpinned = lines.filter((l) => !/[=<>~]=?/.test(l));
     for (const l of unpinned) {
       findings.push(warning("dependencies", "medium", `'${l}' has no version pin in requirements.txt — builds are not reproducible.`, "requirements.txt"));

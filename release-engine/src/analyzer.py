@@ -94,14 +94,18 @@ def _safe_str(value: Any, field_name: str, fallback: str = "") -> str:
 
 
 def _safe_int_or_none(value: Any, field_name: str) -> Optional[int]:
-    """Parse an integer (e.g. line number) or return None."""
-    if value is None:
+    """Parse a positive integer (e.g. 1-based line number) or return None."""
+    if value is None or isinstance(value, (bool, float)):
         return None
     try:
-        return int(value)
+        parsed = int(value)
     except (TypeError, ValueError):
         logger.debug("Non-integer value %r for field %r; ignoring", value, field_name)
         return None
+    if parsed <= 0:
+        logger.debug("Non-positive value %r for field %r; ignoring", value, field_name)
+        return None
+    return parsed
 
 
 def normalize_finding(raw: Dict[str, Any]) -> Finding:
@@ -150,7 +154,10 @@ def normalize_finding(raw: Dict[str, Any]) -> Finding:
         title=title,
         message=message,
         file_path=_safe_str(raw.get("file_path") or raw.get("file") or raw.get("path"), "file_path") or None,
-        line=_safe_int_or_none(raw.get("line") or raw.get("line_number"), "line"),
+        line=_safe_int_or_none(
+            raw.get("line") if raw.get("line") is not None else raw.get("line_number"),
+            "line",
+        ),
         remediation=_safe_str(raw.get("remediation") or raw.get("recommendation"), "remediation") or None,
     )
 

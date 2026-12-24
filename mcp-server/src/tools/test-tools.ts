@@ -123,8 +123,8 @@ export async function getTestCoverage(root: string, targetDir: string, _input: G
     if (raw) {
       try {
         const data = JSON.parse(raw);
-        const total = data.total;
-        if (total?.lines?.pct !== undefined) {
+        const total = data?.total;
+        if (typeof total?.lines?.pct === "number" && Number.isFinite(total.lines.pct)) {
           const pct = total.lines.pct;
           const finding =
             pct >= 80 ? pass("testing", `Line coverage: ${pct}% (from ${path.relative(targetDir, jsSummary)}).`) :
@@ -144,12 +144,15 @@ export async function getTestCoverage(root: string, targetDir: string, _input: G
     const raw = await readTextFileSafe(coverageXml);
     const match = raw?.match(/line-rate="([\d.]+)"/);
     if (match) {
-      const pct = Math.round(Number(match[1]) * 100);
-      const finding =
-        pct >= 80 ? pass("testing", `Line coverage: ${pct}% (from coverage.xml).`) :
-        pct >= 50 ? warning("testing", "medium", `Line coverage is ${pct}% — below the common 80% bar.`) :
-        fail("testing", "high", `Line coverage is only ${pct}%.`);
-      return buildResult("get_test_coverage", rel, [finding]);
+      const rate = Number(match[1]);
+      if (Number.isFinite(rate)) {
+        const pct = Math.round(rate * 100);
+        const finding =
+          pct >= 80 ? pass("testing", `Line coverage: ${pct}% (from coverage.xml).`) :
+          pct >= 50 ? warning("testing", "medium", `Line coverage is ${pct}% — below the common 80% bar.`) :
+          fail("testing", "high", `Line coverage is only ${pct}%.`);
+        return buildResult("get_test_coverage", rel, [finding]);
+      }
     }
   }
 

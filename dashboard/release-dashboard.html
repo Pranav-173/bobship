@@ -103,7 +103,8 @@
     #report.open, #inputPanel.open{ animation:fade .25s ease; }
     @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
   }
-#parseError { color:inherit }
+#parseError { color:var(--text-dim); }
+#parseError[data-state="error"] { color:var(--critical); }
 details { margin:1rem 0 } #checks {line-height:1.7} #report {overflow-x:auto} button:focus-visible {outline:2px solid currentColor}
 button[aria-pressed="true"] {border-color:var(--accent);color:var(--accent)}
 #scoreTag[data-decision="BLOCKED"],#scoreTag[data-decision="NOT READY"] {color:var(--critical)}
@@ -121,19 +122,19 @@ button[aria-pressed="true"] {border-color:var(--accent);color:var(--accent)}
       <p class="tagline">Review the release decision, check results, and findings for a repository revision.</p>
     </div>
     <div class="loadbar">
-      <button id="toggleInput">Load report</button>
-      <button id="loadSample">View demo</button>
+      <button id="toggleInput" type="button" aria-expanded="false" aria-controls="inputPanel">Load report</button>
+      <button id="loadSample" type="button">View demo</button>
     </div>
   </header>
 
+  <main>
   <div id="inputPanel">
     <div class="row">
-      <strong style="font-size:0.85rem;">Paste report JSON</strong>
-      <button id="renderBtn" class="primary">Render</button>
+      <label for="jsonInput" style="font-size:0.85rem;font-weight:700;">Paste report JSON</label>
+      <button id="renderBtn" type="button" class="primary">Render</button>
     </div>
     <textarea id="jsonInput" placeholder='Paste an engine report or a before/after report pair.'></textarea>
     <p>Use the JSON published by the release engine. For a local file, paste its contents here.</p>
-    
   </div>
 
   <p id="parseError" role="status" aria-live="polite"></p>
@@ -168,6 +169,7 @@ button[aria-pressed="true"] {border-color:var(--accent);color:var(--accent)}
 
     <footer id="footerMeta"></footer>
   </div>
+  </main>
 </div>
 
 <script src="release-dashboard.js"></script>

@@ -74,9 +74,13 @@ export async function inspectEnvironment(
     return buildResult("inspect_environment", rel, findings);
   }
 
-  const exampleContent = (await readTextFileSafe(envExamplePath)) ?? "";
-  const documentedVars = parseEnvExampleKeys(exampleContent);
+  const exampleContent = await readTextFileSafe(envExamplePath);
   const exampleRel = path.relative(targetDir, envExamplePath);
+  if (exampleContent === null) {
+    findings.push(fail("documentation", "medium", `Could not read specified env example file: ${exampleRel}`, exampleRel));
+    return buildResult("inspect_environment", rel, findings);
+  }
+  const documentedVars = parseEnvExampleKeys(exampleContent);
 
   const undocumented = [...usedVars.entries()].filter(([name]) => !documentedVars.has(name));
   const unused = [...documentedVars].filter((name) => !usedVars.has(name));

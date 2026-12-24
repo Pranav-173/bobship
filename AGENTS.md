@@ -13,17 +13,17 @@ BobShip is an AI-powered release engineering workflow built around IBM Bob. IBM 
 | `.bob/` | IBM Bob config: skills (`skills/`), custom modes (`modes/`) |
 | `mcp-server/src/tools/` | MCP tool implementations (deterministic, stateless) |
 | `release-engine/src/` | Python: finding normalization, scoring, report generation |
-| `sample-app/` | SmartPay demo app with intentional controlled release issues |
-| `dashboard/src/components/` | Visualization only — no workflow logic here |
+| `sample-app/` | Placeholder pointer to the controlled fixture in `mcp-server/fixtures/sample-repo/` |
+| `dashboard/` | Static HTML/JS visualization (`release-dashboard.html`, `release-dashboard.js`) — no workflow logic here |
 | `reports/` | Output directory for generated release reports (git-tracked via `.gitkeep`) |
 | `docs/` | Architecture docs (`ARCHITECTURE.md`, `BOB_WORKFLOW.md`, `MCP_TOOLS.md`) |
 
 ## Stack
 
-- **MCP server**: Node.js / TypeScript — fully implemented; `mcp-server/src/tools/` contains scanner tool modules; `mcp-server/package.json` has `build` / `start` / `smoke-test` scripts
-- **Release engine**: Python (`release-engine/src/`) — fully implemented: `analyzer.py`, `scoring.py`, `models.py`, `report_generator.py`, `mcp_adapter.py`; test suite under tests/
-- **Sample app**: Multi-component (`backend/`, `frontend/`, `tests/` subdirs are intentionally empty scaffolds — demo issues live in `mcp-server/fixtures/sample-repo/`)
-- **Dashboard**: Static HTML and JavaScript (`dashboard/release-dashboard.html`) — `dashboard/src/components/` is an empty placeholder
+- **MCP server**: Node.js / TypeScript — fully implemented; `mcp-server/src/tools/` contains scanner tool modules; `mcp-server/package.json` has `build` / `start` / `smoke-test` / `test` scripts
+- **Release engine**: Python (`release-engine/src/`) — fully implemented: `analyzer.py`, `assessment.py`, `scoring.py`, `models.py`, `report_generator.py`, `mcp_adapter.py`; test suite under `release-engine/tests/`
+- **Sample app**: `sample-app/` holds a pointer README; the controlled demo fixture with intentional release issues lives in `mcp-server/fixtures/sample-repo/`
+- **Dashboard**: Static HTML and JavaScript (`dashboard/release-dashboard.html`, `dashboard/release-dashboard.js`)
 
 ## Commands
 

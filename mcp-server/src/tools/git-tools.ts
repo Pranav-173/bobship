@@ -12,14 +12,18 @@ export async function gitDiff(root: string, targetDir: string, input: GitDiffInp
   const against = input.against ?? "HEAD";
   const rel = path.relative(root, targetDir) || ".";
 
+  if (!against || against.startsWith("-") || /[\s\0-\x1f\x7f]/.test(against)) {
+    return { ...buildResult("git_diff", rel, [fail("git", "medium", "Invalid git reference for 'against'.")]), error: "Invalid git ref" };
+  }
+
   const isRepo = await runCommand("git", ["rev-parse", "--is-inside-work-tree"], { cwd: targetDir, timeoutMs: 10_000 });
   if (isRepo.code !== 0) {
     return { ...buildResult("git_diff", rel, [fail("git", "medium", "Git working tree unavailable.")]), error: "Git unavailable" };
   }
 
   const branch = await runCommand("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: targetDir, timeoutMs: 10_000 });
-  const status = await runCommand("git", ["status", "--porcelain=v1"], { cwd: targetDir, timeoutMs: 15_000 });
-  const diffStat = await runCommand("git", ["diff", "--stat", against], { cwd: targetDir, timeoutMs: 15_000 });
+  const status = await runCommand("git", ["status", "--porcelain=v1", "--", "."], { cwd: targetDir, timeoutMs: 15_000 });
+  const diffStat = await runCommand("git", ["diff", "--stat", "--no-ext-diff", against, "--", "."], { cwd: targetDir, timeoutMs: 15_000 });
   const lastCommit = await runCommand("git", ["log", "-1", "--pretty=format:%h %s (%an, %ar)"], {
     cwd: targetDir,
     timeoutMs: 10_000,
