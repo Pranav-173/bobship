@@ -298,7 +298,7 @@ const outputDir = fileURLToPath(new URL("../../dashboard/reports/", import.meta.
 server.registerTool("publish_release_report", {
   title: "Publish local release report",
   description: "Convert a release_snapshot into engine JSON and Markdown in dashboard/reports. Returns a relative viewer URL. Hosting is a separate deployment step.",
-  inputSchema: { snapshot: z.record(z.unknown()), repository: z.string().trim().min(1).max(256) },
+  inputSchema: { snapshot: z.record(z.string(), z.unknown()), repository: z.string().trim().min(1).max(256) },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 }, async ({ snapshot, repository }) => {
   const python = process.env.BOBSHIP_PYTHON || (process.platform === "win32" ? "python" : "python3");
