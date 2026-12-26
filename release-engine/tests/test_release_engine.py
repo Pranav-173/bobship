@@ -16,11 +16,15 @@ All test data is deterministic and does not rely on external services.
 
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
 
 # Ensure the src package is importable regardless of where tests are invoked.
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -488,6 +492,26 @@ class TestReportGeneration(unittest.TestCase):
             generate_report(self._make_report([]), output_dir=tmpdir,
                             filename="test-report.md")
             self.assertIn("test-report.md", os.listdir(tmpdir))
+
+    def test_concurrent_reports_in_one_second_are_all_preserved(self):
+        instant = datetime.datetime(2026, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)
+        with tempfile.TemporaryDirectory() as tmpdir, patch("src.report_generator.datetime") as clock:
+            clock.datetime.now.return_value = instant
+            reports = [self._make_report([]) for _ in range(8)]
+            for i, report in enumerate(reports):
+                report.repository = f"example-{i}"
+            with ThreadPoolExecutor(max_workers=4) as workers:
+                expected = list(workers.map(lambda r: generate_report(r, output_dir=tmpdir), reports))
+            files = list(Path(tmpdir).glob("*.md"))
+            self.assertIn(Path(tmpdir, "release-report-20260102-030405.md"), files)
+            self.assertCountEqual([f.read_text(encoding="utf-8") for f in files], expected)
+
+    def test_explicit_report_name_still_replaces_previous_output(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target = Path(tmpdir, "latest.md")
+            target.write_text("old", encoding="utf-8")
+            expected = generate_report(self._make_report([]), output_dir=tmpdir, filename=target.name)
+            self.assertEqual(target.read_text(encoding="utf-8"), expected)
 
     def test_report_written_content_matches_returned(self):
         with tempfile.TemporaryDirectory() as tmpdir:
