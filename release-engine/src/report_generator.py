@@ -11,6 +11,7 @@ no hard-coded text, no fake findings.
 from __future__ import annotations
 
 import datetime
+from itertools import count
 import os
 from typing import List, Optional
 
@@ -214,11 +215,21 @@ def _write_report(
 
     os.makedirs(output_dir, exist_ok=True)
 
-    if filename is None:
-        filename = f"release-report-{timestamp.strftime('%Y%m%d-%H%M%S')}.md"
+    if filename is not None:
+        path = os.path.join(output_dir, filename)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(content)
+        return path
 
-    path = os.path.join(output_dir, filename)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(content)
-
-    return path
+    # Reserve the name atomically even when two workers finish together.
+    stem = f"release-report-{timestamp.strftime('%Y%m%d-%H%M%S')}"
+    for index in count():
+        suffix = f"-{index}" if index else ""
+        path = os.path.join(output_dir, f"{stem}{suffix}.md")
+        try:
+            stream = open(path, "x", encoding="utf-8")
+        except FileExistsError:
+            continue
+        with stream:
+            stream.write(content)
+        return path
